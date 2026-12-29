@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'; connect-src 'self' https:; form-action 'self'; base-uri 'self'; object-src 'none'">
+  <title>Painel de Conversão — Lumina Saúde Integrada</title>
+  <meta name="description" content="Painel gerencial de conversão com dados sintéticos de 30 dias e leads anonimizados do modo demo.">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="dash-body">
+  <a class="skip-link" href="#painel-principal">Pular para o painel</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Voltar para a Landing Page Lumina Saúde Integrada">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"></circle>
+            <path d="M12 6.5c2.2 2.4 3.3 4.8 3.3 7.1a3.3 3.3 0 0 1-6.6 0c0-2.3 1.1-4.7 3.3-7.1Z" fill="currentColor"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Lumina</strong>
+          <small>Painel de Conversão</small>
+        </span>
+      </a>
+
+      <nav class="dash-nav" aria-label="Navegação do painel">
+        <span class="badge-compliance">Dados Sintéticos + Demo Ao Vivo</span>
+        <a class="btn btn-secondary btn-sm" href="index.html">← Voltar para a Landing Page</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="painel-principal" class="dash-main">
+    <div class="container">
+      <section class="dash-hero">
+        <div>
+          <span class="eyebrow">Inteligência Comercial · Últimos 30 dias</span>
+          <h1>Desempenho de aquisição e leads LGPD</h1>
+          <p class="dash-subtitle">
+            Consolida a base sintética reprodutível (<code>seed=42</code>) com qualquer lead ou evento registrado ao vivo no modo demo deste navegador.
+          </p>
+        </div>
+        <div class="badge-lgpd" role="status">
+          <strong>0 telefones brutos</strong>
+          <span>Máscara + SHA-256 ativo</span>
+        </div>
+      </section>
+
+      <section class="filter-bar" aria-label="Filtros do painel">
+        <div class="filter-group">
+          <label for="filter-canal">Filtrar por canal UTM:</label>
+          <select id="filter-canal" name="canal">
+            <option value="todos">Todos os canais</option>
+            <option value="instagram">instagram</option>
+            <option value="google_ads">google_ads</option>
+            <option value="organico">organico</option>
+            <option value="direto">direto</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <span id="demo-counter" class="demo-counter">0 registros demo ao vivo</span>
+          <button id="btn-clear-demo" class="btn btn-secondary btn-sm" type="button">
+            Limpar registros do modo demo
+          </button>
+        </div>
+      </section>
+
+      <section class="dash-kpis" aria-label="Indicadores principais">
+        <article class="kpi-card">
+          <span class="kpi-label">Visitas</span>
+          <strong id="kpi-visitas" class="kpi-value">0</strong>
+          <span id="kpi-visitas-sub" class="kpi-sub">Base sintética + demo</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Leads LGPD</span>
+          <strong id="kpi-leads" class="kpi-value">0</strong>
+          <span id="kpi-leads-sub" class="kpi-sub">Consentimento explícito</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Taxa de Conversão</span>
+          <strong id="kpi-conversao" class="kpi-value">0,0%</strong>
+          <span class="kpi-sub">Leads / Visitas</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Cliques WhatsApp</span>
+          <strong id="kpi-cliques" class="kpi-value">0</strong>
+          <span id="kpi-cliques-sub" class="kpi-sub">CTAs rastreados</span>
+        </article>
+      </section>
+
+      <section class="dash-grid" aria-label="Análise por canal e especialidade">
+        <article class="dash-card">
+          <h2>Desempenho por Canal UTM</h2>
+          <p class="dash-card-sub">Comparativo de volume de leads e conversão por origem de tráfego.</p>
+          <div id="chart-canais" class="bars-list"></div>
+        </article>
+
+        <article class="dash-card">
+          <h2>Leads por Especialidade</h2>
+          <p class="dash-card-sub">Distribuição de interesse entre as 4 áreas da clínica.</p>
+          <div id="chart-especialidades" class="bars-list"></div>
+        </article>
+      </section>
+
+      <section class="dash-card dash-table-card" aria-label="Leads recentes anonimizados">
+        <div class="table-header">
+          <div>
+            <h2>Leads Recentes (Anonimizados)</h2>
+            <p class="dash-card-sub">Registros enviados no modo demo aparecem primeiro com destaque.</p>
+          </div>
+          <span id="table-count" class="table-count">0 registros exibidos</span>
+        </div>
+        <div class="leads-table-wrap">
+          <table class="leads-table">
+            <thead>
+              <tr>
+                <th scope="col">Protocolo</th>
+                <th scope="col">Data</th>
+                <th scope="col">Nome</th>
+                <th scope="col">WhatsApp Mascarado</th>
+                <th scope="col">Especialidade</th>
+                <th scope="col">Canal UTM</th>
+                <th scope="col">Modo</th>
+              </tr>
+            </thead>
+            <tbody id="leads-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <span>Lumina Saúde Integrada · Painel demonstrativo com dados 100% sintéticos</span>
+      <span>Wendell Barbosa Costa · Tecnólogo em Ciência de Dados e IA (Instituto Infnet)</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/synthetic_data.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+</body>
+</html>
