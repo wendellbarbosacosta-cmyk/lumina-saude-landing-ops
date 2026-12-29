@@ -1,0 +1,197 @@
+{
+  "name": "Lumina Saude Integrada - Captacao de Leads (LGPD + Sheets + AgendaOps)",
+  "nodes": [
+    {
+      "id": "node-webhook-lumina",
+      "name": "Webhook Captação Lumina",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 320],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lumina-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "node-validate-lgpd",
+      "name": "Validar LGPD, Sanitizar XSS e Gerar SHA-256",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 320],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst body = $json.body || $json;\nconst especialidades = new Set(['Nutrição', 'Psicologia', 'Fisioterapia', 'Pilates']);\nconst clean = (v, maxLen = 500) => String(v || '').replace(/<(script|style)\\b[^>]*>[\\s\\S]*?<\\/\\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, maxLen);\nconst nome = clean(body.nome, 100);\nconst especialidade = clean(body.especialidade, 40);\nconst lgpdOk = body.consentimento_lgpd === true;\nconst salt = $env.PRIVACY_SALT || '';\nconst brutoMask = clean(body.whatsapp_mascarado, 30);\nconst hash = body.contato_hash_sha256 ? clean(body.contato_hash_sha256, 64) : (salt ? crypto.createHash('sha256').update(`${salt}:${brutoMask}`).digest('hex') : '');\nconst valido = lgpdOk && nome.length >= 2 && especialidades.has(especialidade) && Boolean(brutoMask);\nreturn [{ json: { valido, lead_id: clean(body.lead_id || `LUM-${Date.now()}`, 40), timestamp_iso: clean(body.timestamp_iso || new Date().toISOString(), 40), nome, whatsapp_mascarado: brutoMask, contato_hash_sha256: hash, especialidade, mensagem: clean(body.mensagem, 500), consentimento_lgpd: lgpdOk, utm_source: clean(body.utm_source || 'direto', 64).toLowerCase(), utm_medium: clean(body.utm_medium || 'organico', 64).toLowerCase(), utm_campaign: clean(body.utm_campaign || 'institucional', 64).toLowerCase() } }];"
+      }
+    },
+    {
+      "id": "node-if-valid",
+      "name": "LGPD e Campos Válidos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [680, 320],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-valido",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "node-google-sheets",
+      "name": "Registrar Lead (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [940, 220],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.GOOGLE_SHEETS_SPREADSHEET_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads_Lumina",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "node-notify-agendaops",
+      "name": "Notificar Equipe / AgendaOps AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1180, 220],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.AGENDA_OPS_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ lead_id: $json.lead_id, especialidade: $json.especialidade, utm_source: $json.utm_source, utm_campaign: $json.utm_campaign, whatsapp_mascarado: $json.whatsapp_mascarado }) }}",
+        "options": {
+          "timeout": 8000
+        }
+      }
+    },
+    {
+      "id": "node-respond-ok",
+      "name": "Responder 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1420, 220],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, lead_id: $json.lead_id }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "node-respond-400",
+      "name": "Responder 400 Inválido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [940, 440],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: 'Payload inválido ou sem consentimento LGPD.' }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Captação Lumina": {
+      "main": [
+        [
+          {
+            "node": "Validar LGPD, Sanitizar XSS e Gerar SHA-256",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar LGPD, Sanitizar XSS e Gerar SHA-256": {
+      "main": [
+        [
+          {
+            "node": "LGPD e Campos Válidos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LGPD e Campos Válidos?": {
+      "main": [
+        [
+          {
+            "node": "Registrar Lead (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder 400 Inválido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Lead (Google Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Notificar Equipe / AgendaOps AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notificar Equipe / AgendaOps AI": {
+      "main": [
+        [
+          {
+            "node": "Responder 200 OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

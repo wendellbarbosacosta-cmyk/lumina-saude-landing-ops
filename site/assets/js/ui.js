@@ -1,4 +1,4 @@
-/* Interações acessíveis da Landing Page (F2) — somente textContent, zero HTML dinâmico */
+/* Interações acessíveis de navegação da Landing Page (F2/F3) — zero HTML dinâmico */
 (function () {
   "use strict";
 
@@ -74,72 +74,9 @@
     });
   }
 
-  function showFeedback(el, message, type) {
-    if (!el) {
-      return;
-    }
-    el.textContent = message;
-    el.className = "form-feedback is-visible " + (type === "error" ? "is-error" : "is-success");
-  }
-
-  function initFormPreviewValidation() {
-    const form = document.getElementById("lead-form");
-    const feedback = document.getElementById("form-feedback");
-    if (!form || !feedback) {
-      return;
-    }
-
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
-
-      const nome = (form.nome.value || "").trim();
-      const digitos = (form.whatsapp.value || "").replace(/\D+/g, "");
-      const semDdi =
-        (digitos.length === 12 || digitos.length === 13) && digitos.startsWith("55")
-          ? digitos.slice(2)
-          : digitos;
-      const especialidade = form.especialidade.value || "";
-      const lgpdOk = Boolean(form.consentimento_lgpd.checked);
-
-      if (nome.length < 2) {
-        showFeedback(feedback, "Informe seu nome completo para continuar.", "error");
-        form.nome.focus();
-        return;
-      }
-
-      if (semDdi.length !== 10 && semDdi.length !== 11) {
-        showFeedback(feedback, "Informe um WhatsApp válido com DDD (10 ou 11 dígitos).", "error");
-        form.whatsapp.focus();
-        return;
-      }
-
-      if (!ESPECIALIDADES.has(especialidade)) {
-        showFeedback(feedback, "Selecione uma especialidade da lista.", "error");
-        form.especialidade.focus();
-        return;
-      }
-
-      if (!lgpdOk) {
-        showFeedback(feedback, "Marque o consentimento LGPD para prosseguir.", "error");
-        form.consentimento_lgpd.focus();
-        return;
-      }
-
-      showFeedback(
-        feedback,
-        "Pré-validação concluída em modo demo para " +
-          especialidade +
-          ". Na F3 este envio conectará ao Google Sheets / n8n e ao Painel de Conversão.",
-        "success"
-      );
-      form.reset();
-    });
-  }
-
   document.addEventListener("DOMContentLoaded", function () {
     initMenuMobile();
     initFaqAccordion();
     initServicePreselect();
-    initFormPreviewValidation();
   });
 })();
