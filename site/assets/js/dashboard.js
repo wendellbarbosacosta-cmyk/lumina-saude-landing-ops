@@ -162,11 +162,20 @@
         porEsp[esp] = Number((base.por_especialidade || {})[esp]) || 0;
       });
     } else {
-      sintLeadsFiltrados.forEach(function (l) {
-        if (Object.prototype.hasOwnProperty.call(porEsp, l.especialidade)) {
-          porEsp[l.especialidade] += 1;
-        }
+      const canalBase = (base.canais || []).find(function (c) {
+        return c.utm_source === filtroCanal;
       });
+      if (canalBase && canalBase.por_especialidade) {
+        ESPECIALIDADES.forEach(function (esp) {
+          porEsp[esp] = Number(canalBase.por_especialidade[esp]) || 0;
+        });
+      } else {
+        sintLeadsFiltrados.forEach(function (l) {
+          if (Object.prototype.hasOwnProperty.call(porEsp, l.especialidade)) {
+            porEsp[l.especialidade] += 1;
+          }
+        });
+      }
     }
 
     demoLeadsFiltrados.forEach(function (l) {

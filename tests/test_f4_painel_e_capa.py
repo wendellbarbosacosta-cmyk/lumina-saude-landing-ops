@@ -34,6 +34,9 @@ def test_gerador_sintetico_deterministico_e_lgpd() -> None:
     for esp in ESPECIALIDADES_VALIDAS:
         assert d1["por_especialidade"][esp] > 0
 
+    for canal in d1["canais"]:
+        assert sum(canal["por_especialidade"].values()) == canal["leads"]
+
     for lead in d1["leads_recentes"]:
         assert lead["consentimento_lgpd"] is True
         assert len(lead["contato_hash_sha256"]) == 64

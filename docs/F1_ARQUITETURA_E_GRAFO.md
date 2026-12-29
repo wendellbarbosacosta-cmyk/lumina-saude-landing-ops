@@ -32,8 +32,10 @@ flowchart TD
     INDEX --> CFG["site/assets/js/config.js"]
     INDEX --> TRK["site/assets/js/tracker.js"]
     INDEX --> LFRM["site/assets/js/lead_form.js"]
+    INDEX --> UI["site/assets/js/ui.js"]
     PANEL["site/painel_conversao.html"] --> CSS
     PANEL --> CFG
+    PANEL --> SYNDATA["site/assets/js/synthetic_data.js"]
     PANEL --> DASHJS["site/assets/js/dashboard.js"]
     LFRM --> TRK
     LFRM --> CFG

@@ -210,6 +210,7 @@ def test_higiene_privacidade_no_repositorio() -> None:
         ".js",
         ".css",
         ".json",
+        ".gs",
     }
     ignorar_dirs = {".git", ".pytest_cache", ".ruff_cache", "__pycache__", ".venv"}
 
