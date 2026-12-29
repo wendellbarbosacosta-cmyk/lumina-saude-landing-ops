@@ -149,6 +149,15 @@ def gerar_base_sintetica(seed: int = 42, salt: str = DEFAULT_SALT) -> dict[str, 
             "cliques_whatsapp": int(c["cliques_whatsapp"]),
             "leads": int(c["leads"]),
             "taxa_conversao_pct": round((int(c["leads"]) / int(c["visitas"])) * 100, 1),
+            "por_especialidade": {
+                esp: sum(
+                    1
+                    for lead in leads_anonimizados
+                    if lead["utm_source"] == c["utm_source"]
+                    and lead["especialidade"] == esp
+                )
+                for esp in ESPECIALIDADES_VALIDAS
+            },
         }
         for c in CANAIS_BASE
     ]

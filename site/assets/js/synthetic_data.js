@@ -19,7 +19,13 @@ window.LUMINA_SYNTHETIC_DATA = Object.freeze({
       "visitas": 540,
       "cliques_whatsapp": 86,
       "leads": 48,
-      "taxa_conversao_pct": 8.9
+      "taxa_conversao_pct": 8.9,
+      "por_especialidade": {
+        "Nutrição": 13,
+        "Psicologia": 15,
+        "Fisioterapia": 11,
+        "Pilates": 9
+      }
     },
     {
       "utm_source": "google_ads",
@@ -28,7 +34,13 @@ window.LUMINA_SYNTHETIC_DATA = Object.freeze({
       "visitas": 360,
       "cliques_whatsapp": 62,
       "leads": 34,
-      "taxa_conversao_pct": 9.4
+      "taxa_conversao_pct": 9.4,
+      "por_especialidade": {
+        "Nutrição": 10,
+        "Psicologia": 10,
+        "Fisioterapia": 7,
+        "Pilates": 7
+      }
     },
     {
       "utm_source": "organico",
@@ -37,7 +49,13 @@ window.LUMINA_SYNTHETIC_DATA = Object.freeze({
       "visitas": 240,
       "cliques_whatsapp": 32,
       "leads": 20,
-      "taxa_conversao_pct": 8.3
+      "taxa_conversao_pct": 8.3,
+      "por_especialidade": {
+        "Nutrição": 5,
+        "Psicologia": 2,
+        "Fisioterapia": 7,
+        "Pilates": 6
+      }
     },
     {
       "utm_source": "direto",
@@ -46,7 +64,13 @@ window.LUMINA_SYNTHETIC_DATA = Object.freeze({
       "visitas": 140,
       "cliques_whatsapp": 16,
       "leads": 10,
-      "taxa_conversao_pct": 7.1
+      "taxa_conversao_pct": 7.1,
+      "por_especialidade": {
+        "Nutrição": 6,
+        "Psicologia": 1,
+        "Fisioterapia": 1,
+        "Pilates": 2
+      }
     }
   ],
   "por_especialidade": {
